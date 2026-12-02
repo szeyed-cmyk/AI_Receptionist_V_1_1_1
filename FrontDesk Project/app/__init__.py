@@ -37,7 +37,9 @@ async def request_safety(request: Request, call_next):
     # real scoped DB access binds to verified demo role + scope in get_db.
     response: Response = await call_next(request)
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
-    response.headers.setdefault("X-Frame-Options", "DENY")
+    # Allow embedding on Vibe96 demo page (and same origin)
+    response.headers["Content-Security-Policy"] = "frame-ancestors 'self' https://vibe96.com https://*.vibe96.com;"
+    # response.headers.setdefault("X-Frame-Options", "DENY")  # removed so Vibe96 can iframe the demo
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
     if request.url.path.startswith("/static/"):
